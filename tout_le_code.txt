@@ -1,0 +1,2201 @@
+﻿
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\.mvn\wrapper\maven-wrapper.properties ===
+wrapperVersion=3.3.4
+distributionType=only-script
+distributionUrl=https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.1/apache-maven-3.10.1-bin.zip
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\DinerPhilosophes\monitor-service\.mvn\wrapper\maven-wrapper.properties ===
+wrapperVersion=3.3.4
+distributionType=only-script
+distributionUrl=https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.2/apache-maven-3.10.2-bin.zip
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\DinerPhilosophes\monitor-service\src\main\java\com\example\monitor_service\controller\MonitorController.java ===
+
+package com.example.monitor_service.controller;
+
+import java.util.List;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.example.monitor_service.model.Event;
+import com.example.monitor_service.service.MonitorService;
+
+@RestController
+@RequestMapping("/events")
+public class MonitorController {
+
+    private final MonitorService monitorService;
+
+    public MonitorController(MonitorService monitorService) {
+        this.monitorService = monitorService;
+    }
+
+    @PostMapping
+    public String receiveEvent(@RequestBody Event event) {
+
+        monitorService.addEvent(event);
+
+        return "Event received";
+    }
+
+    @GetMapping
+    public List<Event> getAllEvents() {
+        return monitorService.getAllEvents();
+    }
+
+    @PostMapping("/clear")
+    public String clearEvents() {
+
+        monitorService.clearEvents();
+
+        return "Events cleared";
+    }
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\DinerPhilosophes\monitor-service\src\main\java\com\example\monitor_service\model\Event.java ===
+
+package com.example.monitor_service.model;
+
+import java.time.LocalDateTime;
+
+public class Event {
+
+    private int philosopherId;
+    private String state;
+    private long logicalClock;
+    private LocalDateTime timestamp;
+
+    public Event() {
+    }
+
+    public Event(
+            int philosopherId,
+            String state,
+            long logicalClock) {
+
+        this.philosopherId = philosopherId;
+        this.state = state;
+        this.logicalClock = logicalClock;
+        this.timestamp = LocalDateTime.now();
+    }
+
+    public int getPhilosopherId() {
+        return philosopherId;
+    }
+
+    public void setPhilosopherId(int philosopherId) {
+        this.philosopherId = philosopherId;
+    }
+
+    public String getState() {
+        return state;
+    }
+
+    public void setState(String state) {
+        this.state = state;
+    }
+
+    public long getLogicalClock() {
+        return logicalClock;
+    }
+
+    public void setLogicalClock(long logicalClock) {
+        this.logicalClock = logicalClock;
+    }
+
+    public LocalDateTime getTimestamp() {
+        return timestamp;
+    }
+
+    public void setTimestamp(LocalDateTime timestamp) {
+        this.timestamp = timestamp;
+    }
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\DinerPhilosophes\monitor-service\src\main\java\com\example\monitor_service\service\MonitorService.java ===
+
+package com.example.monitor_service.service;
+
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+import org.springframework.stereotype.Service;
+
+import com.example.monitor_service.model.Event;
+
+@Service
+public class MonitorService {
+
+    private final List<Event> events =
+            new CopyOnWriteArrayList<>();
+
+    public void addEvent(Event event) {
+
+        events.add(event);
+
+        System.out.println(
+                "Monitor received: Philosopher "
+                + event.getPhilosopherId()
+                + " | State: "
+                + event.getState()
+                + " | Logical clock: "
+                + event.getLogicalClock()
+        );
+    }
+
+    public List<Event> getAllEvents() {
+        return events;
+    }
+
+    public void clearEvents() {
+        events.clear();
+    }
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\DinerPhilosophes\monitor-service\src\main\java\com\example\monitor_service\MonitorServiceApplication.java ===
+package com.example.monitor_service;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class MonitorServiceApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(MonitorServiceApplication.class, args);
+	}
+
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\DinerPhilosophes\monitor-service\src\main\resources\application.properties ===
+spring.application.name=monitor-service
+server.port=8090
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\DinerPhilosophes\monitor-service\src\test\java\com\example\monitor_service\MonitorServiceApplicationTests.java ===
+package com.example.monitor_service;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class MonitorServiceApplicationTests {
+
+	@Test
+	void contextLoads() {
+	}
+
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\DinerPhilosophes\monitor-service\pom.xml ===
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.2.0</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.example</groupId>
+    <artifactId>monitor-service</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+
+    <properties>
+        <java.version>17</java.version>
+    </properties>
+
+    <dependencies>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\DinerPhilosophes\philosopher-service\.mvn\wrapper\maven-wrapper.properties ===
+wrapperVersion=3.3.4
+distributionType=only-script
+distributionUrl=https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.2/apache-maven-3.10.2-bin.zip
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\DinerPhilosophes\philosopher-service\src\main\java\com\example\philosopher_service\controller\PhilosopherController.java ===
+package com.example.philosopher_service.controller;
+
+import java.util.Map;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.example.philosopher_service.model.Philosopher;
+import com.example.philosopher_service.service.PhilosopherService;
+
+@RestController
+@RequestMapping("/philosopher")
+public class PhilosopherController {
+
+    private final PhilosopherService philosopherService;
+
+    public PhilosopherController(PhilosopherService philosopherService) {
+        this.philosopherService = philosopherService;
+    }
+
+    @GetMapping
+    public Philosopher getPhilosopher() {
+        return philosopherService.getPhilosopher();
+    }
+
+    @PostMapping("/start")
+    public ResponseEntity<Map<String, String>> start() {
+
+        boolean started = philosopherService.start();
+
+        if (!started) {
+            return ResponseEntity.badRequest().body(
+                    Map.of("message", "Philosopher is already running")
+            );
+        }
+
+        return ResponseEntity.ok(
+                Map.of("message", "Philosopher started successfully")
+        );
+    }
+
+    @PostMapping("/stop")
+    public ResponseEntity<Map<String, String>> stop() {
+
+        philosopherService.stop();
+
+        return ResponseEntity.ok(
+                Map.of("message", "Philosopher stopped")
+        );
+    }
+
+}
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\DinerPhilosophes\philosopher-service\src\main\java\com\example\philosopher_service\model\Event.java ===
+package com.example.philosopher_service.model;
+
+import java.time.LocalDateTime;
+
+public class Event {
+
+    private int philosopherId;
+
+    private PhilosopherState state;
+
+    private long logicalClock;
+
+    private LocalDateTime timestamp;
+
+    public Event() {
+    }
+
+    public Event(int philosopherId, PhilosopherState state, long logicalClock) {
+        this.philosopherId = philosopherId;
+        this.state = state;
+        this.logicalClock = logicalClock;
+        this.timestamp = LocalDateTime.now();
+    }
+
+    public int getPhilosopherId() {
+        return philosopherId;
+    }
+
+    public void setPhilosopherId(int philosopherId) {
+        this.philosopherId = philosopherId;
+    }
+
+    public PhilosopherState getState() {
+        return state;
+    }
+
+    public void setState(PhilosopherState state) {
+        this.state = state;
+    }
+
+    public long getLogicalClock() {
+        return logicalClock;
+    }
+
+    public void setLogicalClock(long logicalClock) {
+        this.logicalClock = logicalClock;
+    }
+
+    public LocalDateTime getTimestamp() {
+        return timestamp;
+    }
+
+    public void setTimestamp(LocalDateTime timestamp) {
+        this.timestamp = timestamp;
+    }
+
+}
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\DinerPhilosophes\philosopher-service\src\main\java\com\example\philosopher_service\model\Philosopher.java ===
+package com.example.philosopher_service.model;
+
+public class Philosopher {
+
+    private int id;
+
+    private PhilosopherState state;
+
+    private long logicalClock;
+
+    public Philosopher(int id) {
+        this.id = id;
+        this.state = PhilosopherState.THINKING;
+        this.logicalClock = 0;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public PhilosopherState getState() {
+        return state;
+    }
+
+    public void setState(PhilosopherState state) {
+        this.state = state;
+    }
+
+    public long getLogicalClock() {
+        return logicalClock;
+    }
+
+    public void incrementLogicalClock() {
+        logicalClock++;
+    }
+
+}
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\DinerPhilosophes\philosopher-service\src\main\java\com\example\philosopher_service\model\PhilosopherState.java ===
+package com.example.philosopher_service.model;
+
+public enum PhilosopherState {
+
+    THINKING,
+    HUNGRY,
+    EATING,
+    DONE
+
+}
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\DinerPhilosophes\philosopher-service\src\main\java\com\example\philosopher_service\service\ForkClient.java ===
+
+package com.example.philosopher_service.service;
+
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestTemplate;
+
+@Component
+public class ForkClient {
+
+    private final RestTemplate restTemplate;
+
+    private final String supervisorUrl =
+            "http://localhost:8091/forks";
+
+    public ForkClient() {
+        this.restTemplate = new RestTemplate();
+    }
+
+    // Check whether one fork is available
+    public boolean isAvailable(int forkId) {
+
+        try {
+            Boolean result = restTemplate.getForObject(
+                    supervisorUrl + "/" + forkId + "/available",
+                    Boolean.class
+            );
+
+            return Boolean.TRUE.equals(result);
+
+        } catch (RestClientException e) {
+            System.out.println("Cannot contact Supervisor");
+            return false;
+        }
+    }
+
+    // Acquire one fork (kept for the previous version)
+    public boolean acquire(int forkId) {
+
+        try {
+            restTemplate.postForObject(
+                    supervisorUrl + "/" + forkId + "/acquire",
+                    null,
+                    String.class
+            );
+
+            return true;
+
+        } catch (RestClientException e) {
+            return false;
+        }
+    }
+
+    // Release one fork (kept for the previous version)
+    public void release(int forkId) {
+
+        try {
+            restTemplate.postForObject(
+                    supervisorUrl + "/" + forkId + "/release",
+                    null,
+                    String.class
+            );
+
+        } catch (RestClientException e) {
+            System.out.println("Cannot release fork " + forkId);
+        }
+    }
+
+    // Acquire two forks atomically
+    public boolean acquirePair(int firstForkId, int secondForkId) {
+
+        try {
+            restTemplate.postForObject(
+                    supervisorUrl + "/" + firstForkId
+                            + "/" + secondForkId + "/acquire",
+                    null,
+                    String.class
+            );
+
+            return true;
+
+        } catch (RestClientException e) {
+            return false;
+        }
+    }
+
+    // Release two forks together
+    public void releasePair(int firstForkId, int secondForkId) {
+
+        try {
+            restTemplate.postForObject(
+                    supervisorUrl + "/" + firstForkId
+                            + "/" + secondForkId + "/release",
+                    null,
+                    String.class
+            );
+
+        } catch (RestClientException e) {
+            System.out.println(
+                    "Cannot release forks "
+                    + firstForkId + " and " + secondForkId
+            );
+        }
+    }
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\DinerPhilosophes\philosopher-service\src\main\java\com\example\philosopher_service\service\MonitorClient.java ===
+
+package com.example.philosopher_service.service;
+
+import com.example.philosopher_service.model.Event;
+
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestTemplate;
+
+@Component
+public class MonitorClient {
+
+    private final RestTemplate restTemplate;
+
+    public MonitorClient() {
+        this.restTemplate = new RestTemplate();
+    }
+
+    public void sendEvent(Event event) {
+
+        String url = "http://localhost:8090/events";
+
+        try {
+            restTemplate.postForObject(url, event, String.class);
+
+            System.out.println(
+                "Event sent to Monitor: Philosopher "
+                + event.getPhilosopherId()
+                + " - " + event.getState()
+            );
+
+        } catch (RestClientException e) {
+            System.out.println(
+                "Monitor is unavailable. Event not sent: "
+                + e.getMessage()
+            );
+        }
+    }
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\DinerPhilosophes\philosopher-service\src\main\java\com\example\philosopher_service\service\PhilosopherService.java ===
+
+package com.example.philosopher_service.service;
+
+import java.util.Random;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import com.example.philosopher_service.model.Event;
+import com.example.philosopher_service.model.Philosopher;
+import com.example.philosopher_service.model.PhilosopherState;
+
+import jakarta.annotation.PreDestroy;
+
+@Service
+public class PhilosopherService {
+
+    private final Philosopher philosopher;
+    private final MonitorClient monitorClient;
+    private final ForkClient forkClient;
+
+    private final Random random = new Random();
+
+    private final AtomicBoolean running =
+            new AtomicBoolean(false);
+
+    private final ExecutorService executor =
+            Executors.newSingleThreadExecutor();
+
+    private final int firstForkId;
+    private final int secondForkId;
+
+    public PhilosopherService(
+            MonitorClient monitorClient,
+            ForkClient forkClient,
+            @Value("${philosopher.id:1}") int philosopherId) {
+
+        this.monitorClient = monitorClient;
+        this.forkClient = forkClient;
+
+        this.philosopher = new Philosopher(philosopherId);
+
+        this.firstForkId = philosopherId;
+        this.secondForkId = (philosopherId % 3) + 1;
+    }
+
+    public Philosopher getPhilosopher() {
+        return philosopher;
+    }
+
+    public boolean isRunning() {
+        return running.get();
+    }
+
+    public boolean start() {
+
+        if (!running.compareAndSet(false, true)) {
+            return false;
+        }
+
+        executor.submit(this::runSimulation);
+
+        return true;
+    }
+
+    private void runSimulation() {
+
+        try {
+
+            while (running.get()) {
+
+                // Thinking
+                changeState(PhilosopherState.THINKING);
+
+                Thread.sleep(random.nextInt(3000) + 2000);
+
+                // Hungry
+                changeState(PhilosopherState.HUNGRY);
+
+                // Acquire both forks atomically
+                boolean acquired = acquireBothForks();
+
+                if (!acquired) {
+                    break;
+                }
+
+                try {
+
+                    // Eating
+                    changeState(PhilosopherState.EATING);
+
+                    Thread.sleep(random.nextInt(3000) + 2000);
+
+                } finally {
+
+                    // Release both forks together
+                    forkClient.releasePair(
+                            firstForkId,
+                            secondForkId
+                    );
+                }
+
+                // Done
+                changeState(PhilosopherState.DONE);
+
+                Thread.sleep(1000);
+            }
+
+        } catch (InterruptedException e) {
+
+            Thread.currentThread().interrupt();
+
+        } finally {
+
+            running.set(false);
+        }
+    }
+
+    private boolean acquireBothForks()
+            throws InterruptedException {
+
+        while (running.get()) {
+
+            boolean acquired = forkClient.acquirePair(
+                    firstForkId,
+                    secondForkId
+            );
+
+            if (acquired) {
+
+                System.out.println(
+                        "Philosopher " + philosopher.getId()
+                        + " acquired both forks"
+                );
+
+                return true;
+            }
+
+            // Retry after a short delay
+            Thread.sleep(500);
+        }
+
+        return false;
+    }
+
+    public void stop() {
+        running.set(false);
+    }
+
+    private void changeState(PhilosopherState state) {
+
+        philosopher.setState(state);
+
+        philosopher.incrementLogicalClock();
+
+        Event event = new Event(
+                philosopher.getId(),
+                state,
+                philosopher.getLogicalClock()
+        );
+
+        System.out.println(
+                "Philosopher " + philosopher.getId()
+                + " -> " + state
+                + " | Logical clock: "
+                + philosopher.getLogicalClock()
+        );
+
+        monitorClient.sendEvent(event);
+    }
+
+    @PreDestroy
+    public void shutdown() {
+
+        running.set(false);
+
+        executor.shutdownNow();
+    }
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\DinerPhilosophes\philosopher-service\src\main\java\com\example\philosopher_service\PhilosopherServiceApplication.java ===
+package com.example.philosopher_service;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class PhilosopherServiceApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(PhilosopherServiceApplication.class, args);
+	}
+
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\DinerPhilosophes\philosopher-service\src\main\resources\application.properties ===
+spring.application.name=philosopher-service
+
+server.port=8081
+
+philosopher.id=1
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\DinerPhilosophes\philosopher-service\src\test\java\com\example\philosopher_service\PhilosopherServiceApplicationTests.java ===
+package com.example.philosopher_service;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class PhilosopherServiceApplicationTests {
+
+	@Test
+	void contextLoads() {
+	}
+
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\DinerPhilosophes\philosopher-service\pom.xml ===
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>4.2.0</version>
+		<relativePath/> <!-- lookup parent from repository -->
+	</parent>
+	<groupId>com.example</groupId>
+	<artifactId>philosopher-service</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<name/>
+	<description/>
+	<url/>
+	<licenses>
+		<license/>
+	</licenses>
+	<developers>
+		<developer/>
+	</developers>
+	<scm>
+		<connection/>
+		<developerConnection/>
+		<tag/>
+		<url/>
+	</scm>
+	<properties>
+		<java.version>17</java.version>
+	</properties>
+	<dependencies>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\DinerPhilosophes\supervisor-service\.mvn\wrapper\maven-wrapper.properties ===
+wrapperVersion=3.3.4
+distributionType=only-script
+distributionUrl=https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.2/apache-maven-3.10.2-bin.zip
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\DinerPhilosophes\supervisor-service\src\main\java\com\example\supervisor_service\controller\SupervisorController.java ===
+
+package com.example.supervisor_service.controller;
+
+import java.util.Map;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import com.example.supervisor_service.model.Fork;
+import com.example.supervisor_service.service.SupervisorService;
+
+@RestController
+@RequestMapping("/forks")
+public class SupervisorController {
+
+    private final SupervisorService supervisorService;
+
+    public SupervisorController(SupervisorService supervisorService) {
+        this.supervisorService = supervisorService;
+    }
+
+    @GetMapping
+    public Map<Integer, Fork> getAllForks() {
+        return supervisorService.getAllForks();
+    }
+
+    @GetMapping("/{id}/available")
+    public boolean isAvailable(@PathVariable int id) {
+        return supervisorService.isAvailable(id);
+    }
+
+    // Acquire one fork
+    @PostMapping("/{id}/acquire")
+    public ResponseEntity<String> acquireFork(@PathVariable int id) {
+
+        boolean success = supervisorService.acquireFork(id);
+
+        if (success) {
+            return ResponseEntity.ok("Fork " + id + " acquired");
+        }
+
+        return ResponseEntity.badRequest()
+                .body("Fork " + id + " is not available");
+    }
+
+    // Release one fork
+    @PostMapping("/{id}/release")
+    public ResponseEntity<String> releaseFork(@PathVariable int id) {
+
+        supervisorService.releaseFork(id);
+
+        return ResponseEntity.ok("Fork " + id + " released");
+    }
+
+    // Acquire two forks
+    @PostMapping("/{firstId}/{secondId}/acquire")
+    public ResponseEntity<String> acquirePair(
+            @PathVariable int firstId,
+            @PathVariable int secondId) {
+
+        boolean success =
+                supervisorService.acquirePair(firstId, secondId);
+
+        if (success) {
+            return ResponseEntity.ok(
+                "Forks " + firstId + " and "
+                + secondId + " acquired together"
+            );
+        }
+
+        return ResponseEntity.badRequest().body(
+            "Cannot acquire both forks"
+        );
+    }
+
+    // Release two forks
+    @PostMapping("/{firstId}/{secondId}/release")
+    public ResponseEntity<String> releasePair(
+            @PathVariable int firstId,
+            @PathVariable int secondId) {
+
+        supervisorService.releasePair(firstId, secondId);
+
+        return ResponseEntity.ok(
+            "Forks " + firstId + " and "
+            + secondId + " released together"
+        );
+    }
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\DinerPhilosophes\supervisor-service\src\main\java\com\example\supervisor_service\model\Fork.java ===
+package com.example.supervisor_service.model;
+
+public class Fork {
+
+    private int id;
+
+    private boolean available;
+
+    public Fork(int id) {
+        this.id = id;
+        this.available = true;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public boolean isAvailable() {
+        return available;
+    }
+
+    public void setAvailable(boolean available) {
+        this.available = available;
+    }
+
+}
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\DinerPhilosophes\supervisor-service\src\main\java\com\example\supervisor_service\model\ForkPairRequest.java ===
+package com.example.supervisor_service.model;
+
+public class ForkPairRequest {
+
+    private int firstForkId;
+
+    private int secondForkId;
+
+    public ForkPairRequest() {
+    }
+
+    public int getFirstForkId() {
+        return firstForkId;
+    }
+
+    public void setFirstForkId(int firstForkId) {
+        this.firstForkId = firstForkId;
+    }
+
+    public int getSecondForkId() {
+        return secondForkId;
+    }
+
+    public void setSecondForkId(int secondForkId) {
+        this.secondForkId = secondForkId;
+    }
+
+}
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\DinerPhilosophes\supervisor-service\src\main\java\com\example\supervisor_service\service\SupervisorService.java ===
+
+package com.example.supervisor_service.service;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import org.springframework.stereotype.Service;
+
+import com.example.supervisor_service.model.Fork;
+
+@Service
+public class SupervisorService {
+
+    private final Map<Integer, Fork> forks = new HashMap<>();
+
+    public SupervisorService() {
+        for (int i = 1; i <= 3; i++) {
+            forks.put(i, new Fork(i));
+        }
+    }
+
+    // Get all forks
+    public synchronized Map<Integer, Fork> getAllForks() {
+        return new HashMap<>(forks);
+    }
+
+    // Check whether one fork is available
+    public synchronized boolean isAvailable(int forkId) {
+
+        Fork fork = forks.get(forkId);
+
+        return fork != null && fork.isAvailable();
+    }
+
+    // Acquire one fork
+    public synchronized boolean acquireFork(int forkId) {
+
+        Fork fork = forks.get(forkId);
+
+        if (fork == null) {
+            return false;
+        }
+
+        if (fork.isAvailable()) {
+
+            fork.setAvailable(false);
+
+            System.out.println("Fork " + forkId + " acquired");
+
+            return true;
+        }
+
+        return false;
+    }
+
+    // Release one fork
+    public synchronized void releaseFork(int forkId) {
+
+        Fork fork = forks.get(forkId);
+
+        if (fork != null) {
+
+            fork.setAvailable(true);
+
+            System.out.println("Fork " + forkId + " released");
+        }
+    }
+
+    // Acquire two forks atomically
+    public synchronized boolean acquirePair(
+            int firstForkId,
+            int secondForkId) {
+
+        Fork firstFork = forks.get(firstForkId);
+        Fork secondFork = forks.get(secondForkId);
+
+        // Check whether both forks exist
+        if (firstFork == null || secondFork == null) {
+            return false;
+        }
+
+        // A philosopher cannot acquire the same fork twice
+        if (firstForkId == secondForkId) {
+            return false;
+        }
+
+        // Check whether both forks are available
+        if (firstFork.isAvailable() && secondFork.isAvailable()) {
+
+            // Acquire both forks
+            firstFork.setAvailable(false);
+            secondFork.setAvailable(false);
+
+            System.out.println(
+                "Forks " + firstForkId + " and "
+                + secondForkId + " acquired together"
+            );
+
+            return true;
+        }
+
+        System.out.println(
+            "Cannot acquire forks "
+            + firstForkId + " and " + secondForkId
+        );
+
+        return false;
+    }
+
+    // Release two forks together
+    public synchronized void releasePair(
+            int firstForkId,
+            int secondForkId) {
+
+        Fork firstFork = forks.get(firstForkId);
+        Fork secondFork = forks.get(secondForkId);
+
+        if (firstFork != null && secondFork != null
+                && firstForkId != secondForkId) {
+
+            firstFork.setAvailable(true);
+            secondFork.setAvailable(true);
+
+            System.out.println(
+                "Forks " + firstForkId + " and "
+                + secondForkId + " released together"
+            );
+        }
+    }
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\DinerPhilosophes\supervisor-service\src\main\java\com\example\supervisor_service\SupervisorServiceApplication.java ===
+package com.example.supervisor_service;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class SupervisorServiceApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(SupervisorServiceApplication.class, args);
+	}
+
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\DinerPhilosophes\supervisor-service\src\main\resources\application.properties ===
+spring.application.name=supervisor-service
+server.port=8091
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\DinerPhilosophes\supervisor-service\src\test\java\com\example\supervisor_service\SupervisorServiceApplicationTests.java ===
+package com.example.supervisor_service;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class SupervisorServiceApplicationTests {
+
+	@Test
+	void contextLoads() {
+	}
+
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\DinerPhilosophes\supervisor-service\src\test\java\com\example\supervisor_service\SupervisorServiceConcurrencyTest.java ===
+
+package com.example.supervisor_service;
+
+import com.example.supervisor_service.service.SupervisorService;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+
+import org.junit.jupiter.api.Test;
+
+public class SupervisorServiceConcurrencyTest {
+
+    @Test
+    public void testConcurrentAcquire() throws Exception {
+
+        // Create a new SupervisorService
+        SupervisorService service = new SupervisorService();
+
+        int threadCount = 30;
+
+        ExecutorService executor =
+                Executors.newFixedThreadPool(threadCount);
+
+        // Wait until all threads are ready
+        CountDownLatch ready =
+                new CountDownLatch(threadCount);
+
+        // Release all threads at the same time
+        CountDownLatch start =
+                new CountDownLatch(1);
+
+        List<Future<Boolean>> results = new ArrayList<>();
+
+        // Submit 30 concurrent tasks
+        for (int i = 0; i < threadCount; i++) {
+
+            Future<Boolean> result = executor.submit(() -> {
+
+                ready.countDown();
+
+                start.await();
+
+                return service.acquireFork(1);
+            });
+
+            results.add(result);
+        }
+
+        // Wait for all threads to be ready
+        assertTrue(
+                ready.await(10, TimeUnit.SECONDS),
+                "Threads did not become ready in time"
+        );
+
+        // Start all threads
+        start.countDown();
+
+        int successCount = 0;
+
+        for (Future<Boolean> result : results) {
+            if (result.get()) {
+                successCount++;
+            }
+        }
+
+        executor.shutdown();
+
+        System.out.println("--------------------------------");
+        System.out.println("Total threads: " + threadCount);
+        System.out.println("Successful acquisitions: " + successCount);
+        System.out.println("--------------------------------");
+
+        // Check whether the race condition was reproduced
+        assertTrue(
+                successCount > 1,
+                "Race condition was not reproduced"
+        );
+    }
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\DinerPhilosophes\supervisor-service\pom.xml ===
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.2.0</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.example</groupId>
+    <artifactId>supervisor-service</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+
+    <properties>
+        <java.version>17</java.version>
+    </properties>
+
+    <dependencies>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+
+        <!-- JUnit 5 and testing dependencies -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\dinner-philo-distributed\module-33-token-protocol\.mvn\wrapper\maven-wrapper.properties ===
+wrapperVersion=3.3.4
+distributionType=only-script
+distributionUrl=https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.2/apache-maven-3.10.2-bin.zip
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\dinner-philo-distributed\module-33-token-protocol\src\main\java\fr\cytech\dinnerphilo\tokenprotocol\config\RestTemplateConfig.java ===
+package fr.cytech.dinnerphilo.tokenprotocol.config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.client.RestTemplate;
+
+@Configuration
+public class RestTemplateConfig {
+    @Bean
+    public RestTemplate restTemplate() {
+        return new RestTemplate();
+    }
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\dinner-philo-distributed\module-33-token-protocol\src\main\java\fr\cytech\dinnerphilo\tokenprotocol\controller\PhiloController.java ===
+package fr.cytech.dinnerphilo.tokenprotocol.controller;
+
+import fr.cytech.dinnerphilo.tokenprotocol.dto.OkDto;
+import fr.cytech.dinnerphilo.tokenprotocol.dto.TokenRequestDto;
+import fr.cytech.dinnerphilo.tokenprotocol.dto.TokenTransferDto;
+import fr.cytech.dinnerphilo.tokenprotocol.service.PhilosopherService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/philo")
+public class PhiloController {
+
+    @Autowired
+    private PhilosopherService philosopherService;
+
+    @PostMapping("/ask")
+    public String ask(@RequestBody TokenRequestDto dto) {
+        philosopherService.askFork(dto.getTargetForkId(), dto.getLogicalTs());
+        return "ask sent";
+    }
+
+    @PostMapping("/request")
+    public String requestFork(@RequestBody TokenRequestDto dto) {
+        philosopherService.addRequest(dto);
+        return "request accepted";
+    }
+
+    @PostMapping("/ok")
+    public String receiveOk(@RequestBody OkDto dto) {
+        philosopherService.onOkReceive(dto);
+        return "ok received";
+    }
+
+    @PostMapping("/receive-token")
+    public String receiveToken(@RequestBody TokenTransferDto dto) {
+        philosopherService.onTokenArrive(dto);
+        return "token received";
+    }
+}
+
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\dinner-philo-distributed\module-33-token-protocol\src\main\java\fr\cytech\dinnerphilo\tokenprotocol\dto\OkDto.java ===
+package fr.cytech.dinnerphilo.tokenprotocol.dto;
+
+public class OkDto {
+    private long fromNodeId;
+    private long forkId;
+
+    public OkDto(){}
+    public OkDto(long fromNodeId, long forkId){
+        this.fromNodeId = fromNodeId;
+        this.forkId = forkId;
+    }
+
+    public long getFromNodeId() {
+        return fromNodeId;
+    }
+
+    public void setFromNodeId(long fromNodeId) {
+        this.fromNodeId = fromNodeId;
+    }
+
+    public long getForkId() {
+        return forkId;
+    }
+
+    public void setForkId(long forkId) {
+        this.forkId = forkId;
+    }
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\dinner-philo-distributed\module-33-token-protocol\src\main\java\fr\cytech\dinnerphilo\tokenprotocol\dto\TokenRequestDto.java ===
+package fr.cytech.dinnerphilo.tokenprotocol.dto;
+
+public class TokenRequestDto {
+    private long requesterId;
+    private long targetForkId;
+    private long logicalTs;
+
+    public TokenRequestDto() {}
+
+    public TokenRequestDto(long requesterId, long targetForkId, long logicalTs) {
+        this.requesterId = requesterId;
+        this.targetForkId = targetForkId;
+        this.logicalTs = logicalTs;
+    }
+
+    public long getRequesterId() {
+        return requesterId;
+    }
+    public void setRequesterId(long requesterId) {
+        this.requesterId = requesterId;
+    }
+    public long getTargetForkId() {
+        return targetForkId;
+    }
+    public void setTargetForkId(long targetForkId) {
+        this.targetForkId = targetForkId;
+    }
+    public long getLogicalTs() {
+        return logicalTs;
+    }
+    public void setLogicalTs(long logicalTs) {
+        this.logicalTs = logicalTs;
+    }
+
+    @Override
+    public String toString() {
+        return "TokenRequestDto{" +
+                "requesterId=" + requesterId +
+                ", targetForkId=" + targetForkId +
+                ", logicalTs=" + logicalTs +
+                '}';
+    }
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\dinner-philo-distributed\module-33-token-protocol\src\main\java\fr\cytech\dinnerphilo\tokenprotocol\dto\TokenTransferDto.java ===
+package fr.cytech.dinnerphilo.tokenprotocol.dto;
+
+public class TokenTransferDto {
+    private long forkId;
+    private long ts;
+
+    public long getForkId() {
+        return forkId;
+    }
+
+    public void setForkId(long forkId) {
+        this.forkId = forkId;
+    }
+
+    public long getTs() {
+        return ts;
+    }
+
+    public void setTs(long ts) {
+        this.ts = ts;
+    }
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\dinner-philo-distributed\module-33-token-protocol\src\main\java\fr\cytech\dinnerphilo\tokenprotocol\model\ForkToken.java ===
+package fr.cytech.dinnerphilo.tokenprotocol.model;
+
+public class ForkToken {
+    private long forkId;
+    private boolean owned;
+
+    public ForkToken(long forkId, boolean owned) {
+        this.forkId = forkId;
+        this.owned = owned;
+    }
+
+    public long getForkId() {
+        return forkId;
+    }
+    public boolean isOwned() {
+        return owned;
+    }
+    public void setOwned(boolean owned) {
+        this.owned = owned;
+    }
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\dinner-philo-distributed\module-33-token-protocol\src\main\java\fr\cytech\dinnerphilo\tokenprotocol\model\PhilosopherState.java ===
+package fr.cytech.dinnerphilo.tokenprotocol.model;
+
+public enum PhilosopherState {
+    THINKING, HUNGRY, EATING
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\dinner-philo-distributed\module-33-token-protocol\src\main\java\fr\cytech\dinnerphilo\tokenprotocol\service\PeerBroadcastService.java ===
+package fr.cytech.dinnerphilo.tokenprotocol.service;
+
+import fr.cytech.dinnerphilo.tokenprotocol.dto.OkDto;
+import fr.cytech.dinnerphilo.tokenprotocol.dto.TokenRequestDto;
+import fr.cytech.dinnerphilo.tokenprotocol.dto.TokenTransferDto;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+
+@Service
+public class PeerBroadcastService {
+
+    @Autowired
+    private RestTemplate restTemplate;
+
+    private String getPeerUrl(long nodeId){
+        if(nodeId == 0){
+            return "http://127.0.0.1:8091";
+        }else if(nodeId == 1){
+            return "http://127.0.0.1:8092";
+        }
+        throw new RuntimeException("unknown node id");
+    }
+
+    public void broadcastRequest(long targetNodeId, TokenRequestDto req){
+        String url = getPeerUrl(targetNodeId) + "/philo/request";
+        restTemplate.postForObject(url, req, String.class);
+    }
+
+    public void sendOk(long targetNodeId, OkDto okDto){
+        String url = getPeerUrl(targetNodeId) + "/philo/ok";
+        restTemplate.postForObject(url, okDto, String.class);
+    }
+
+    public void sendToken(long targetNodeId, TokenTransferDto tokenDto){
+        String url = getPeerUrl(targetNodeId) + "/philo/receive-token";
+        restTemplate.postForObject(url, tokenDto, String.class);
+    }
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\dinner-philo-distributed\module-33-token-protocol\src\main\java\fr\cytech\dinnerphilo\tokenprotocol\service\PhilosopherService.java ===
+package fr.cytech.dinnerphilo.tokenprotocol.service;
+
+import fr.cytech.dinnerphilo.tokenprotocol.dto.OkDto;
+import fr.cytech.dinnerphilo.tokenprotocol.dto.TokenRequestDto;
+import fr.cytech.dinnerphilo.tokenprotocol.dto.TokenTransferDto;
+import jakarta.annotation.PostConstruct;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import java.util.Queue;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
+
+@Service
+public class PhilosopherService {
+
+    private static final Logger log = LoggerFactory.getLogger(PhilosopherService.class);
+
+    @Autowired
+    private PeerBroadcastService peerBroadcastService;
+
+    @Value("${server.port}")
+    private int port;
+
+    private long nodeId;
+    private long peerId;
+
+    private final AtomicBoolean waitingOk = new AtomicBoolean(false);
+    private final AtomicLong okCount = new AtomicLong(0);
+    private long myFork;
+    private long myTs;
+
+    private final AtomicBoolean hasToken = new AtomicBoolean(false);
+    private final Queue<TokenRequestDto> requestQueue = new LinkedBlockingQueue<>();
+
+    @PostConstruct
+    void init(){
+        // 騾夊ｿ・ｫｯ蜿｣閾ｪ蜉ｨ扈大ｮ嗜odeId・御ｸ榊・萓晁ｵ褒VM蜿よ焚・・
+        if(port == 8091){
+            nodeId = 0;
+            peerId = 1;
+            hasToken.set(true);
+            log.info("===== 遶ｯ蜿｣{} 竊・隸・悪荳ｺ闃らせ0・悟・蟋区戟譛我ｻ､迚・=====", port);
+        }else if(port == 8092){
+            nodeId = 1;
+            peerId = 0;
+            hasToken.set(false);
+            log.info("===== 遶ｯ蜿｣{} 竊・隸・悪荳ｺ闃らせ1・梧裏蛻晏ｧ倶ｻ､迚・=====", port);
+        }else{
+            throw new RuntimeException("遶ｯ蜿｣蜿ｪ蜈∬ｮｸ8091(node0) / 8092(node1)");
+        }
+    }
+
+    public void askFork(long targetForkId, long logicalTs){
+        log.info("闃らせ{} 蜿題ｵｷ隸ｷ豎・fork={}, ts={}", nodeId, targetForkId, logicalTs);
+        myFork = targetForkId;
+        myTs = logicalTs;
+        waitingOk.set(true);
+        okCount.set(0);
+
+        TokenRequestDto req = new TokenRequestDto();
+        req.setRequesterId(nodeId);
+        req.setTargetForkId(targetForkId);
+        req.setLogicalTs(logicalTs);
+
+        peerBroadcastService.broadcastRequest(peerId, req);
+    }
+
+    public void addRequest(TokenRequestDto dto) {
+        log.info("[DEBUG] 譛ｬ闃らせ={}, 謾ｶ蛻ｰ隸ｷ豎ゑｼ夊ｯｷ豎よ婿={}, ts={}", nodeId, dto.getRequesterId(), dto.getLogicalTs());
+        if (dto.getRequesterId() == nodeId) {
+            log.info("闃らせ{} 蠢ｽ逡･閾ｪ霄ｫ蜿大・逧・ｯｷ豎ゑｼ瑚ｷｳ霑・､・炊", nodeId);
+            return;
+        }
+
+        // Ricart-Agrawala 莨伜・郤ｧ隗・・・・timestamp, nodeId)
+        boolean shouldReplyOk;
+        if(!waitingOk.get()){
+            shouldReplyOk = true;
+        }else{
+            if(dto.getLogicalTs() < myTs){
+                shouldReplyOk = true;
+            }else if(dto.getLogicalTs() == myTs){
+                shouldReplyOk = dto.getRequesterId() < nodeId;
+            }else{
+                shouldReplyOk = false;
+            }
+        }
+
+        if(shouldReplyOk){
+            log.info("闃らせ{} 竊・蝗槫､弘K扈呵鰍轤ｹ{}", nodeId, dto.getRequesterId());
+            OkDto ok = new OkDto(nodeId, dto.getTargetForkId());
+            peerBroadcastService.sendOk(dto.getRequesterId(), ok);
+        }else{
+            log.info("闃らせ{} 竊・闃らせ{}莨伜・郤ｧ譖ｴ鬮假ｼ瑚ｯｷ豎ょ・髦滓嘯荳榊屓螟弘K", nodeId, dto.getRequesterId());
+            requestQueue.offer(dto);
+        }
+    }
+
+    public void onOkReceive(OkDto dto) {
+        if (dto.getFromNodeId() == nodeId) {
+            return;
+        }
+        log.info("闃らせ{} 謾ｶ蛻ｰ譚･閾ｪ闃らせ{} 逧ОK・掲ork={}", nodeId, dto.getFromNodeId(), dto.getForkId());
+        long cnt = okCount.incrementAndGet();
+
+        // 蜿瑚鰍轤ｹ蝨ｺ譎ｯ・壽噺蛻ｰ1荳ｪOK蜊ｳ髮・ｽ仙・驛ｨ遑ｮ隶､
+        if(cnt >= 1 && waitingOk.get()){
+            log.info("闃らせ{} OK髮・ｽ撰ｼ梧｣譟･莉､迚檎憾諤・, nodeId);
+            if(hasToken.get()){
+                enterCritical();
+            }else{
+                log.info("闃らせ{} OK髮・ｽ撰ｼ御ｽ・ｲ｡譛我ｻ､迚鯉ｼ檎ｭ牙ｾ・ｻ､迚御ｼ騾・, nodeId);
+            }
+        }
+    }
+
+    public void onTokenArrive(TokenTransferDto dto) {
+        log.info("闃らせ{} 謾ｶ蛻ｰ莉､迚・fork={}", nodeId, dto.getForkId());
+        hasToken.set(true);
+        if(waitingOk.get() && okCount.get() >= 1){
+            enterCritical();
+        }
+    }
+
+    private void enterCritical(){
+        waitingOk.set(false);
+        log.info("===== 闃らせ{} 縲占ｿ帛・荳ｴ逡悟玄縲・fork={} =====", nodeId, myFork);
+        new Thread(() -> {
+            try {
+                Thread.sleep(2000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            releaseFork(myFork);
+        }).start();
+    }
+
+    private void releaseFork(long forkId) {
+        log.info("===== 闃らせ{} 縲宣蜃ｺ荳ｴ逡悟玄縲・fork={} =====", nodeId, forkId);
+        hasToken.set(false);
+
+        TokenRequestDto nextReq = requestQueue.poll();
+        if (nextReq != null) {
+            log.info("闃らせ{} 竊・霓ｬ蜿台ｻ､迚檎ｻ呵鰍轤ｹ{}", nodeId, nextReq.getRequesterId());
+            TokenTransferDto token = new TokenTransferDto();
+            token.setForkId(nextReq.getTargetForkId());
+            token.setTs(nextReq.getLogicalTs());
+            peerBroadcastService.sendToken(nextReq.getRequesterId(), token);
+        } else {
+            log.info("闃らせ{} 髦溷・譌遲牙ｾ・ｯｷ豎ゑｼ御ｻ､迚梧嘯逡咎㈱謾ｾ", nodeId);
+        }
+    }
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\dinner-philo-distributed\module-33-token-protocol\src\main\java\fr\cytech\dinnerphilo\tokenprotocol\Module33TokenProtocolApplication.java ===
+package fr.cytech.dinnerphilo.tokenprotocol;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class Module33TokenProtocolApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(Module33TokenProtocolApplication.class, args);
+    }
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\dinner-philo-distributed\module-33-token-protocol\src\main\resources\application.properties ===
+server.port=8085
+philosopher.id=0
+philosopher.peers=http://localhost:8086,http://localhost:8087
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\dinner-philo-distributed\module-33-token-protocol\src\test\java\fr\cytech\dinnerphilo\tokenprotocol\Module33TokenProtocolApplicationTests.java ===
+package fr.cytech.dinnerphilo.tokenprotocol;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class Module33TokenProtocolApplicationTests {
+
+    @Test
+    void contextLoads() {
+    }
+
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\dinner-philo-distributed\module-33-token-protocol\pom.xml ===
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.2.0</version>
+        <relativePath/> <!-- lookup parent from repository -->
+    </parent>
+    <groupId>fr.cytech.dinnerphilo</groupId>
+    <artifactId>module-33-token-protocol</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>module-33-token-protocol</name>
+    <description>module-33-token-protocol</description>
+    <url/>
+    <licenses>
+        <license/>
+    </licenses>
+    <developers>
+        <developer/>
+    </developers>
+    <scm>
+        <connection/>
+        <developerConnection/>
+        <tag/>
+        <url/>
+    </scm>
+    <properties>
+        <java.version>17</java.version>
+    </properties>
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\dinner-philo-distributed\module-34-zookeeper-lock\.mvn\wrapper\maven-wrapper.properties ===
+wrapperVersion=3.3.4
+distributionType=only-script
+distributionUrl=https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.2/apache-maven-3.10.2-bin.zip
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\dinner-philo-distributed\module-34-zookeeper-lock\src\main\java\fr\cytech\dinnerphilo\zklock\config\CuratorConfig.java ===
+package fr.cytech.dinnerphilo.zklock.config;
+
+import org.apache.curator.framework.CuratorFramework;
+import org.apache.curator.framework.CuratorFrameworkFactory;
+import org.apache.curator.retry.ExponentialBackoffRetry;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+public class CuratorConfig {
+
+    @Value("${zookeeper.connect-string}")
+    private String connectString;
+
+    @Bean
+    public CuratorFramework curatorFramework() {
+        CuratorFramework client = CuratorFrameworkFactory.newClient(
+                connectString,
+                new ExponentialBackoffRetry(1000, 3)
+        );
+        client.start();
+        return client;
+    }
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\dinner-philo-distributed\module-34-zookeeper-lock\src\main\java\fr\cytech\dinnerphilo\zklock\controller\ZkLockController.java ===
+package fr.cytech.dinnerphilo.zklock.controller;
+
+import fr.cytech.dinnerphilo.zklock.model.PhilosopherState;
+import fr.cytech.dinnerphilo.zklock.service.ZkLockService;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/zkphilo")
+public class ZkLockController {
+
+    private final ZkLockService zkLockService;
+
+    public ZkLockController(ZkLockService zkLockService) {
+        this.zkLockService = zkLockService;
+    }
+
+    @GetMapping("/state")
+    public PhilosopherState getState() {
+        return zkLockService.getState();
+    }
+
+    @PostMapping("/eat/{forkId}")
+    public String eat(@PathVariable Long forkId) throws InterruptedException {
+        boolean ok = zkLockService.tryAcquireLock(forkId);
+        if (!ok) {
+            return "FAIL: impossible d'obtenir la fourchette " + forkId;
+        }
+        zkLockService.setState(PhilosopherState.EATING);
+        Thread.sleep(2000);
+        zkLockService.releaseLock(forkId);
+        return "OK : a mangﾃｩ, verrou libﾃｩrﾃｩ pour fourchette " + forkId;
+    }
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\dinner-philo-distributed\module-34-zookeeper-lock\src\main\java\fr\cytech\dinnerphilo\zklock\model\PhilosopherState.java ===
+package fr.cytech.dinnerphilo.zklock.model;
+
+public enum PhilosopherState {
+    THINKING,
+    HUNGRY,
+    EATING
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\dinner-philo-distributed\module-34-zookeeper-lock\src\main\java\fr\cytech\dinnerphilo\zklock\service\ZkLockService.java ===
+package fr.cytech.dinnerphilo.zklock.service;
+
+import fr.cytech.dinnerphilo.zklock.model.PhilosopherState;
+import org.apache.curator.framework.CuratorFramework;
+import org.apache.curator.framework.recipes.locks.InterProcessMutex;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
+
+@Service
+public class ZkLockService {
+
+    private final CuratorFramework curatorFramework;
+    private final String lockBasePath;
+    private final Map<Long, InterProcessMutex> lockMap = new ConcurrentHashMap<>();
+    private PhilosopherState state = PhilosopherState.THINKING;
+
+    @Value("${philosopher.id}")
+    private Long philosopherId;
+
+    public ZkLockService(CuratorFramework curatorFramework,
+                         @Value("${zookeeper.lock-base-path}") String lockBasePath) {
+        this.curatorFramework = curatorFramework;
+        this.lockBasePath = lockBasePath;
+    }
+
+    public PhilosopherState getState() {
+        return state;
+    }
+
+    public void setState(PhilosopherState state) {
+        this.state = state;
+    }
+
+    public boolean tryAcquireLock(Long forkId) {
+        String lockPath = lockBasePath + "/" + forkId;
+        InterProcessMutex lock = lockMap.computeIfAbsent(forkId, id ->
+                new InterProcessMutex(curatorFramework, lockPath)
+        );
+        try {
+            boolean ok = lock.acquire(3, TimeUnit.SECONDS);
+            if (ok) {
+                state = PhilosopherState.HUNGRY;
+            }
+            return ok;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    // 笞・・Important : InterProcessMutex est liﾃｩ au thread : seul le thread ayant acquis le verrou peut le libﾃｩrer
+    public boolean releaseLock(Long forkId) {
+        InterProcessMutex lock = lockMap.get(forkId);
+        if (lock == null) return false;
+        try {
+            lock.release();
+            state = PhilosopherState.THINKING;
+            return true;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\dinner-philo-distributed\module-34-zookeeper-lock\src\main\java\fr\cytech\dinnerphilo\zklock\Module34ZookeeperLockApplication.java ===
+package fr.cytech.dinnerphilo.zklock;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class Module34ZookeeperLockApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(Module34ZookeeperLockApplication.class, args);
+    }
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\dinner-philo-distributed\module-34-zookeeper-lock\src\main\resources\application.properties ===
+server.port=8090
+philosopher.id=0
+zookeeper.connect-string=localhost:2181
+zookeeper.lock-base-path=/dinner/philo/forklock
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\dinner-philo-distributed\module-34-zookeeper-lock\src\test\java\fr\cytech\dinnerphilo\zklock\Module34ZookeeperLockApplicationTests.java ===
+package fr.cytech.dinnerphilo.zklock;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class Module34ZookeeperLockApplicationTests {
+
+    @Test
+    void contextLoads() {
+    }
+
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\dinner-philo-distributed\module-34-zookeeper-lock\pom.xml ===
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.2.0</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>fr.cytech</groupId>
+    <artifactId>module-34-zookeeper-lock</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>module-34-zookeeper-lock</name>
+
+    <properties>
+        <java.version>17</java.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <!-- Curator Recipes -->
+        <dependency>
+            <groupId>org.apache.curator</groupId>
+            <artifactId>curator-recipes</artifactId>
+            <version>5.5.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.zookeeper</groupId>
+            <artifactId>zookeeper</artifactId>
+            <version>3.10.0</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\dinner-philo-distributed\pom.xml ===
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.2.0</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>fr.cytech.dinnerphilo</groupId>
+    <artifactId>dinner-philo-distributed</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <modules>
+        <!-- 蟄先ｨ｡蝮嶺ｼ夊・蜉ｨ豺ｻ蜉蛻ｰ霑咎㈹ -->
+    </modules>
+
+    <properties>
+        <java.version>17</java.version>
+        <curator.version>5.2.1</curator.version>
+    </properties>
+
+</project>
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\src\main\java\com\example\demo\DemoApplication.java ===
+package com.example.demo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class DemoApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(DemoApplication.class, args);
+	}
+
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\src\main\resources\application.properties ===
+spring.application.name=demo
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\src\test\java\com\example\demo\DemoApplicationTests.java ===
+package com.example.demo;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class DemoApplicationTests {
+
+	@Test
+	void contextLoads() {
+	}
+
+}
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\target\classes\application.properties ===
+spring.application.name=demo
+
+
+=== C:\ING2_5\DevDistr\Advanced-Spring-Project\pom.xml ===
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>4.1.2</version>
+		<relativePath/> <!-- lookup parent from repository -->
+	</parent>
+	<groupId>com.example</groupId>
+	<artifactId>Advanced-Spring-Project</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<name/>
+	<description/>
+	<url/>
+	<licenses>
+		<license/>
+	</licenses>
+	<developers>
+		<developer/>
+	</developers>
+	<scm>
+		<connection/>
+		<developerConnection/>
+		<tag/>
+		<url/>
+	</scm>
+	<properties>
+		<java.version>21</java.version>
+	</properties>
+	<dependencies>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>
+
