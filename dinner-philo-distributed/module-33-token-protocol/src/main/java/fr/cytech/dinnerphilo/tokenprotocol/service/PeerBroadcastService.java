@@ -4,6 +4,7 @@ import fr.cytech.dinnerphilo.tokenprotocol.dto.OkDto;
 import fr.cytech.dinnerphilo.tokenprotocol.dto.TokenRequestDto;
 import fr.cytech.dinnerphilo.tokenprotocol.dto.TokenTransferDto;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
@@ -13,13 +14,22 @@ public class PeerBroadcastService {
     @Autowired
     private RestTemplate restTemplate;
 
-    private String getPeerUrl(long nodeId){
-        if(nodeId == 0){
-            return "http://127.0.0.1:8091";
-        }else if(nodeId == 1){
-            return "http://127.0.0.1:8092";
+    @Value("${peer.node0.url:http://127.0.0.1:8091}")
+    private String node0Url = "http://127.0.0.1:8091";
+
+    @Value("${peer.node1.url:http://127.0.0.1:8092}")
+    private String node1Url = "http://127.0.0.1:8092";
+
+    private String getPeerUrl(long nodeId) {
+        String url;
+        if (nodeId == 0) {
+            url = node0Url;
+        } else if (nodeId == 1) {
+            url = node1Url;
+        } else {
+            throw new RuntimeException("unknown node id");
         }
-        throw new RuntimeException("unknown node id");
+        return url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
     }
 
     public void broadcastRequest(long targetNodeId, TokenRequestDto req){

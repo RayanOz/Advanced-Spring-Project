@@ -106,4 +106,27 @@ public class PhilosopherTokenUnitTest {
 
         assertThrows(RuntimeException.class, () -> philosopherService.askFork(1L, 1L));
     }
+
+    @Test
+    void testPeerBroadcastServiceUsesConfiguredDockerUrls() {
+        fr.cytech.dinnerphilo.tokenprotocol.service.PeerBroadcastService service =
+                new fr.cytech.dinnerphilo.tokenprotocol.service.PeerBroadcastService();
+        org.springframework.web.client.RestTemplate rt = new org.springframework.web.client.RestTemplate();
+        ReflectionTestUtils.setField(service, "restTemplate", rt);
+        ReflectionTestUtils.setField(service, "node0Url", "http://token-node-0:8091/");
+        ReflectionTestUtils.setField(service, "node1Url", "http://token-node-1:8092");
+
+        org.springframework.test.web.client.MockRestServiceServer mockServer =
+                org.springframework.test.web.client.MockRestServiceServer.createServer(rt);
+        mockServer.expect(org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo("http://token-node-0:8091/philo/request"))
+                .andExpect(org.springframework.test.web.client.match.MockRestRequestMatchers.method(org.springframework.http.HttpMethod.POST))
+                .andRespond(org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess("ok", org.springframework.http.MediaType.TEXT_PLAIN));
+        mockServer.expect(org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo("http://token-node-1:8092/philo/ok"))
+                .andExpect(org.springframework.test.web.client.match.MockRestRequestMatchers.method(org.springframework.http.HttpMethod.POST))
+                .andRespond(org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess("ok", org.springframework.http.MediaType.TEXT_PLAIN));
+
+        service.broadcastRequest(0L, new TokenRequestDto(1L, 1L, 1L));
+        service.sendOk(1L, new OkDto(0L, 1L));
+        mockServer.verify();
+    }
 }

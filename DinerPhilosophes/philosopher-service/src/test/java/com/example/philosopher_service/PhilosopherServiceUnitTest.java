@@ -89,4 +89,15 @@ public class PhilosopherServiceUnitTest {
         verify(forkClient, timeout(7000)).acquirePair(1, 2);
         verify(forkClient, timeout(7000)).releasePair(1, 2);
     }
+
+    @Test
+    void testAutoStartStartsOnlyWhenConfigured() {
+        org.springframework.test.util.ReflectionTestUtils.setField(philosopherService, "autoStart", false);
+        philosopherService.autoStartIfConfigured();
+        assertFalse(philosopherService.isRunning());
+
+        org.springframework.test.util.ReflectionTestUtils.setField(philosopherService, "autoStart", true);
+        philosopherService.autoStartIfConfigured();
+        assertTrue(philosopherService.isRunning());
+    }
 }

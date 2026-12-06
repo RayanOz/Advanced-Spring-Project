@@ -55,4 +55,18 @@ public class PhilosopherResilienceAndIntegrationTest {
         );
         mockServer.verify();
     }
+
+    @Test
+    void testForkClientUsesConfiguredSupervisorUrl() {
+        ForkClient forkClient = new ForkClient("http://supervisor-service:8091/forks/");
+        RestTemplate rt = (RestTemplate) ReflectionTestUtils.getField(forkClient, "restTemplate");
+        MockRestServiceServer mockServer = MockRestServiceServer.createServer(rt);
+
+        mockServer.expect(requestTo("http://supervisor-service:8091/forks/1/2/acquire"))
+                .andExpect(method(HttpMethod.POST))
+                .andRespond(withSuccess("acquired", org.springframework.http.MediaType.TEXT_PLAIN));
+
+        assertTrue(forkClient.acquirePair(1, 2));
+        mockServer.verify();
+    }
 }

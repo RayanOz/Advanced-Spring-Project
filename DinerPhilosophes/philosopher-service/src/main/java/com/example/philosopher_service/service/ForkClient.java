@@ -1,6 +1,8 @@
 
 package com.example.philosopher_service.service;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
@@ -10,11 +12,18 @@ public class ForkClient {
 
     private final RestTemplate restTemplate;
 
-    private final String supervisorUrl =
-            "http://localhost:8091/forks";
+    private final String supervisorUrl;
 
     public ForkClient() {
+        this("http://localhost:8091/forks");
+    }
+
+    @Autowired
+    public ForkClient(@Value("${supervisor.url:http://localhost:8091/forks}") String supervisorUrl) {
         this.restTemplate = new RestTemplate();
+        this.supervisorUrl = supervisorUrl.endsWith("/")
+                ? supervisorUrl.substring(0, supervisorUrl.length() - 1)
+                : supervisorUrl;
     }
 
     // Check whether one fork is available

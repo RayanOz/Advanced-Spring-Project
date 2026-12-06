@@ -1,20 +1,37 @@
-﻿x-common: &common
-  environment:
-    JAVA_TOOL_OPTIONS: "-Xmx256m -XX:TieredStopAtLevel=1"
-
-x-philo: &philo-base
+﻿x-philo: &philo-base
   build: ./DinerPhilosophes/philosopher-service
-  depends_on: [monitor-service, supervisor-service]
+  depends_on: [kafka, supervisor-service, monitor-service]
 
 x-worker: &worker-base
   build: ./dinner-philo-distributed/module-35-master-worker-graph
 
 services:
+  # --- Broker Apache Kafka (mode KRaft) ---
+  kafka:
+    image: apache/kafka:3.8.0
+    ports: ["9092:9092"]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+
+  # --- 1. Dîner centralisé avec Kafka (Parties 1 à 3 + 6) ---
   monitor-service:
     build: ./DinerPhilosophes/monitor-service
     ports: ["8090:8090"]
+    depends_on: [kafka]
     environment:
       JAVA_TOOL_OPTIONS: "-Xmx256m -XX:TieredStopAtLevel=1"
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      SPRING_KAFKA_LISTENER_AUTO_STARTUP: "true"
 
   supervisor-service:
     build: ./DinerPhilosophes/supervisor-service
@@ -31,6 +48,8 @@ services:
       PHILOSOPHER_AUTO_START: "true"
       SUPERVISOR_URL: http://supervisor-service:8091/forks
       MONITOR_URL: http://monitor-service:8090/events
+      KAFKA_ENABLED: "true"
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
 
   philosopher-2:
     <<: *philo-base
@@ -41,6 +60,8 @@ services:
       PHILOSOPHER_AUTO_START: "true"
       SUPERVISOR_URL: http://supervisor-service:8091/forks
       MONITOR_URL: http://monitor-service:8090/events
+      KAFKA_ENABLED: "true"
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
 
   philosopher-3:
     <<: *philo-base
@@ -51,7 +72,10 @@ services:
       PHILOSOPHER_AUTO_START: "true"
       SUPERVISOR_URL: http://supervisor-service:8091/forks
       MONITOR_URL: http://monitor-service:8090/events
+      KAFKA_ENABLED: "true"
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
 
+  # --- 2. Protocole par jetons (Partie 3.3) ---
   token-node-0:
     build: ./dinner-philo-distributed/module-33-token-protocol
     ports: ["8096:8091"]
@@ -70,6 +94,7 @@ services:
       PEER_NODE0_URL: http://token-node-0:8091
       PEER_NODE1_URL: http://token-node-1:8092
 
+  # --- 3. Verrous ZooKeeper (Partie 3.4) ---
   zookeeper:
     image: zookeeper:3.9.2
     ports: ["2181:2181"]
@@ -92,6 +117,7 @@ services:
       PHILOSOPHER_ID: 1
       ZOOKEEPER_CONNECT_STRING: zookeeper:2181
 
+  # --- 4. Master-Worker Graphe (Partie 5) ---
   graph-worker-1:
     <<: *worker-base
     ports: ["8181:8081"]

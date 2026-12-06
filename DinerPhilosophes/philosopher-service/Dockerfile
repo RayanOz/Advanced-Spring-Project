@@ -8,5 +8,5 @@ RUN mvn clean package -DskipTests -B && mv target/*-SNAPSHOT.jar target/app.jar
 FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
 COPY --from=build /app/target/app.jar app.jar
-EXPOSE 8091
+EXPOSE 8081
 ENTRYPOINT ["java", "-jar", "app.jar"]

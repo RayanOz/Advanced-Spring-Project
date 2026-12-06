@@ -7,6 +7,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 
 import com.example.philosopher_service.model.Event;
@@ -33,6 +35,9 @@ public class PhilosopherService {
     private final int firstForkId;
     private final int secondForkId;
 
+    @Value("${philosopher.auto-start:false}")
+    private boolean autoStart;
+
     public PhilosopherService(
             MonitorClient monitorClient,
             ForkClient forkClient,
@@ -45,6 +50,13 @@ public class PhilosopherService {
 
         this.firstForkId = philosopherId;
         this.secondForkId = (philosopherId % 3) + 1;
+    }
+
+    @EventListener(ApplicationReadyEvent.class)
+    public void autoStartIfConfigured() {
+        if (autoStart) {
+            start();
+        }
     }
 
     public Philosopher getPhilosopher() {
