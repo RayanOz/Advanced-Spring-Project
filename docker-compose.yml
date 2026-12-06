@@ -1,0 +1,131 @@
+﻿x-common: &common
+  environment:
+    JAVA_TOOL_OPTIONS: "-Xmx256m -XX:TieredStopAtLevel=1"
+
+x-philo: &philo-base
+  build: ./DinerPhilosophes/philosopher-service
+  depends_on: [monitor-service, supervisor-service]
+
+x-worker: &worker-base
+  build: ./dinner-philo-distributed/module-35-master-worker-graph
+
+services:
+  monitor-service:
+    build: ./DinerPhilosophes/monitor-service
+    ports: ["8090:8090"]
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx256m -XX:TieredStopAtLevel=1"
+
+  supervisor-service:
+    build: ./DinerPhilosophes/supervisor-service
+    ports: ["8091:8091"]
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx256m -XX:TieredStopAtLevel=1"
+
+  philosopher-1:
+    <<: *philo-base
+    ports: ["8081:8081"]
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx256m -XX:TieredStopAtLevel=1"
+      PHILOSOPHER_ID: 1
+      PHILOSOPHER_AUTO_START: "true"
+      SUPERVISOR_URL: http://supervisor-service:8091/forks
+      MONITOR_URL: http://monitor-service:8090/events
+
+  philosopher-2:
+    <<: *philo-base
+    ports: ["8082:8081"]
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx256m -XX:TieredStopAtLevel=1"
+      PHILOSOPHER_ID: 2
+      PHILOSOPHER_AUTO_START: "true"
+      SUPERVISOR_URL: http://supervisor-service:8091/forks
+      MONITOR_URL: http://monitor-service:8090/events
+
+  philosopher-3:
+    <<: *philo-base
+    ports: ["8083:8081"]
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx256m -XX:TieredStopAtLevel=1"
+      PHILOSOPHER_ID: 3
+      PHILOSOPHER_AUTO_START: "true"
+      SUPERVISOR_URL: http://supervisor-service:8091/forks
+      MONITOR_URL: http://monitor-service:8090/events
+
+  token-node-0:
+    build: ./dinner-philo-distributed/module-33-token-protocol
+    ports: ["8096:8091"]
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx256m -XX:TieredStopAtLevel=1"
+      SERVER_PORT: 8091
+      PEER_NODE0_URL: http://token-node-0:8091
+      PEER_NODE1_URL: http://token-node-1:8092
+
+  token-node-1:
+    build: ./dinner-philo-distributed/module-33-token-protocol
+    ports: ["8097:8092"]
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx256m -XX:TieredStopAtLevel=1"
+      SERVER_PORT: 8092
+      PEER_NODE0_URL: http://token-node-0:8091
+      PEER_NODE1_URL: http://token-node-1:8092
+
+  zookeeper:
+    image: zookeeper:3.9.2
+    ports: ["2181:2181"]
+
+  zk-philo-0:
+    build: ./dinner-philo-distributed/module-34-zookeeper-lock
+    ports: ["8094:8090"]
+    depends_on: [zookeeper]
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx256m -XX:TieredStopAtLevel=1"
+      PHILOSOPHER_ID: 0
+      ZOOKEEPER_CONNECT_STRING: zookeeper:2181
+
+  zk-philo-1:
+    build: ./dinner-philo-distributed/module-34-zookeeper-lock
+    ports: ["8095:8090"]
+    depends_on: [zookeeper]
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx256m -XX:TieredStopAtLevel=1"
+      PHILOSOPHER_ID: 1
+      ZOOKEEPER_CONNECT_STRING: zookeeper:2181
+
+  graph-worker-1:
+    <<: *worker-base
+    ports: ["8181:8081"]
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx256m -XX:TieredStopAtLevel=1"
+      SERVER_PORT: 8081
+      PHILOSOPHER_ID: 1
+      PHILOSOPHER_ROLE: WORKER
+
+  graph-worker-2:
+    <<: *worker-base
+    ports: ["8182:8081"]
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx256m -XX:TieredStopAtLevel=1"
+      SERVER_PORT: 8081
+      PHILOSOPHER_ID: 2
+      PHILOSOPHER_ROLE: WORKER
+
+  graph-worker-3:
+    <<: *worker-base
+    ports: ["8183:8081"]
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx256m -XX:TieredStopAtLevel=1"
+      SERVER_PORT: 8081
+      PHILOSOPHER_ID: 3
+      PHILOSOPHER_ROLE: WORKER
+
+  graph-master:
+    <<: *worker-base
+    ports: ["8080:8080"]
+    depends_on: [graph-worker-1, graph-worker-2, graph-worker-3]
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx256m -XX:TieredStopAtLevel=1"
+      SERVER_PORT: 8080
+      PHILOSOPHER_ID: 0
+      PHILOSOPHER_ROLE: MASTER
+      GRAPH_WORKERS: http://graph-worker-1:8081,http://graph-worker-2:8081,http://graph-worker-3:8081
