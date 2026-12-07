@@ -2,17 +2,6 @@
 
 A Java project exploring the Dining Philosopher Problem through Spring Boot microservices
 
-## Project Architecture
-
-- **`DinerPhilosophes/` — Centralized Dining Philosophers & Event Monitoring**
-  - `philosopher-service`: Autonomous philosopher lifecycle (`THINKING`, `HUNGRY`, `EATING`, `DONE`) with local logical clocks and Kafka event publishing.
-  - `supervisor-service`: Centralized fork state manager with atomic pair acquisition (`acquirePair` / `releasePair`).
-  - `monitor-service`: Consumes philosopher state transitions from Apache Kafka (or HTTP fallback) and exposes the event history.
-- **`dinner-philo-distributed/` — Distributed Coordination & Graph Processing**
-  - `module-33-token-protocol`: Distributed HTTP token-based mutual exclusion protocol.
-  - `module-34-zookeeper-lock`: Distributed fork locking using Apache ZooKeeper and Apache Curator (`InterProcessMutex`).
-  - `module-35-master-worker-graph`: Master–Worker distributed computation on graphs (vertex partitioning, degree calculation with straggler/failover handling, parallel BFS reachability, and sequential vs. distributed benchmarking).
-
 ## Prerequisites
 
 - **Docker** and **Docker Compose** 
