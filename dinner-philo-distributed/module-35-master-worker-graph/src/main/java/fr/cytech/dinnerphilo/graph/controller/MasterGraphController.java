@@ -28,9 +28,8 @@ public class MasterGraphController {
         return masterGraphService.computeDistributedDegrees(graph);
     }
 
-    /**
-     * Calcule l'ensemble des sommets accessibles depuis sourceVertex via BFS parallèle distribué.
-     */
+    
+    // Calcule l'ensemble des sommets accessibles depuis sourceVertex via BFS parallèle distribué.
     @PostMapping("/reachability/{sourceVertex}")
     public Set<Integer> computeReachability(@PathVariable int sourceVertex,
                                             @RequestBody Map<Integer, List<Integer>> adjacencyPayload) {
@@ -38,9 +37,8 @@ public class MasterGraphController {
         return masterGraphService.computeDistributedReachability(graph, sourceVertex);
     }
 
-    /**
-     * Lance une évaluation comparative (séquentiel vs distribué).
-     */
+    
+    // Lance une évaluation comparative (séquentiel vs distribué)
     @PostMapping("/benchmark")
     public BenchmarkReportDto benchmark(@RequestParam(defaultValue = "2000") int vertices,
                                         @RequestParam(defaultValue = "0.05") double probability,

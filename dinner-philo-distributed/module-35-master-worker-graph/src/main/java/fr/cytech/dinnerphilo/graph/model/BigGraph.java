@@ -46,9 +46,8 @@ public class BigGraph {
         return directed;
     }
 
-    /**
-     * Génère un graphe aléatoire d'Erdős–Rényi G(n, p) reproductible pour les benchmarks.
-     */
+    
+    // Génère un graphe aléatoire d'Erdős–Rényi G(n, p) reproductible pour les benchmarks.
     public static BigGraph generateRandomGraph(int numVertices, double edgeProbability, long seed) {
         BigGraph graph = new BigGraph(false);
         Random random = new Random(seed);
